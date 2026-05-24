@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Color Match Challenge</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#121220;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.app{
+    width:400px;
+    max-width:100%;
+    min-height:700px;
+    max-height:calc(100vh - 40px);
+    background:#1a1a2e;
+    padding:20px;
+    border-radius:20px;
+    overflow-y:auto;
+}
+
+.hidden{
+    display:none;
+}
+
+h1{
+    text-align:center;
+    color:#4CAF50;
+    margin-bottom:30px;
+    font-size:40px;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:10px;
+    background:#2b2b40;
+    color:white;
+    font-size:16px;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+.row{
+    display:flex;
+    gap:10px;
+}
+
+.login-btn{
+    background:#4CAF50;
+    color:white;
+    flex:1;
+}
+
+.register-btn{
+    background:#2196F3;
+    color:white;
+    flex:1;
+}
+
+.message{
+    margin-top:15px;
+    text-align:center;
+    color:#ff5252;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+    font-size:18px;
+}
+
+.word{
+    height:200px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:55px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.color-btn{
+    height:70px;
+    font-size:18px;
+    color:white;
+}
+
+.bottom{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+}
+
+.start-btn{
+    flex:1;
+    background:#4CAF50;
+    color:white;
+}
+
+.profile-btn{
+    background:#ff9800;
+    color:white;
+}
+
+.help-btn{
+    background:#607D8B;
+    color:white;
+}
+
+.profile-screen h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#4CAF50;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#23233b;
+    padding:10px;
+    border-radius:10px;
+}
+
+.back-btn{
+    background:#607D8B;
+    color:white;
+    margin-bottom:20px;
+}
+
+.logout-btn{
+    width:100%;
+    margin-top:15px;
+    background:#F44336;
+    color:white;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.7);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:#1f1f35;
+    padding:25px;
+    border-radius:20px;
+    width:90%;
+    max-width:350px;
+    text-align:center;
+}
+
+.modal-content h2{
+    margin-bottom:15px;
+}
+
+.modal-content button{
+    margin-top:20px;
+    width:100%;
+    background:#4CAF50;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- LOGIN -->
+    <div id="loginScreen">
+        <h1>COLOR MATCH<br>CHALLENGE</h1>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <div class="row">
+            <button class="login-btn" onclick="login()">LOGIN</button>
+            <button class="register-btn" onclick="register()">REGISTER</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <!-- GAME -->
+    <div id="gameScreen" class="hidden">
+
+        <div class="topbar">
+            <div id="playerName"></div>
+            <div id="score">Score: 0</div>
+            <div id="timer">30s</div>
+        </div>
+
+        <div class="word" id="wordDisplay">COLOR MATCH</div>
+
+        <div class="grid" id="buttonsGrid"></div>
+
+        <div class="bottom">
+            <button class="profile-btn" onclick="showProfile()">Profile</button>
+            <button class="help-btn" onclick="showHelp()">Help</button>
+            <button class="start-btn" id="startBtn" onclick="startGame()">START GAME</button>
+        </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profileScreen" class="hidden profile-screen">
+        <button class="back-btn" onclick="backToGame()">← BACK</button>
+
+        <h2>PLAYER PROFILE</h2>
+
+        <div class="stats" id="statsBox"></div>
+
+        <button class="logout-btn" onclick="logout()">LOGOUT</button>
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal hidden" id="modal">
+    <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+const COLORS = {
+    RED:"#EF5350",
+    BLUE:"#42A5F5",
+    GREEN:"#66BB6A",
+    YELLOW:"#FFCA28",
+    PURPLE:"#AB47BC",
+    ORANGE:"#FFA726"
+};
+
+let currentPlayer = null;
+let score = 0;
+let timeLeft = 30;
+let gameActive = false;
+let timerInterval;
+let currentCorrect = "";
+
+const wordDisplay = document.getElementById("wordDisplay");
+const scoreLabel = document.getElementById("score");
+const timerLabel = document.getElementById("timer");
+const loginScreen = document.getElementById("loginScreen");
+const gameScreen = document.getElementById("gameScreen");
+const profileScreen = document.getElementById("profileScreen");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const startBtn = document.getElementById("startBtn");
+const messageBox = document.getElementById("message");
+
+function getAccounts(){
+    return JSON.parse(localStorage.getItem("accounts") || "{}");
+}
+
+function saveAccounts(accounts){
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+}
+
+function showMessage(msg,color="#ff5252"){
+    messageBox.innerText = msg;
+    messageBox.style.color = color;
+}
+
+function register(){
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value;
+
+    if(user.length < 3){
+        showMessage("Username must be at least 3 characters!");
+        return;
+    }
+
+    if(pass.length < 4){
+        showMessage("Password must be at least 4 characters!");
+        return;
+    }
+
+    let accounts = getAccounts();
+
+    if(accounts[user]){
+        showMessage("Username already exists!");
+        return;
+    }
+
+    accounts[user] = {
+        password:pass,
+        highScore:0,
+        totalScore:0,
+        gamesPlayed:0
+    };
+
+    saveAccounts(accounts);
+
+    showMessage("Account created successfully!","#4CAF50");
+
+    usernameInput.value="";
+    passwordInput.value="";
+}
+
+function login(){
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value;
+
+    let accounts = getAccounts();
+
+    if(!accounts[user]){
+        showMessage("Account not found!");
+        return;
+    }
+
+    if(accounts[user].password !== pass){
+        showMessage("Incorrect password!");
+        return;
+    }
+
+    currentPlayer = user;
+
+    document.getElementById("playerName").innerText = "Player: " + user;
+
+    loginScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+}
+
+function logout(){
+    currentPlayer = null;
+
+    profileScreen.classList.add("hidden");
+    gameScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+}
+
+function createButtons(){
+    const grid = document.getElementById("buttonsGrid");
+
+    Object.keys(COLORS).forEach(color=>{
+        const btn = document.createElement("button");
+
+        btn.className = "color-btn";
+        btn.innerText = color;
+        btn.style.background = COLORS[color];
+
+        btn.onclick = ()=>checkAnswer(color);
+
+        grid.appendChild(btn);
+    });
+}
+
+createButtons();
+
+function startGame(){
+    score = 0;
+    timeLeft = 30;
+    gameActive = true;
+
+    scoreLabel.innerText = "Score: 0";
+    timerLabel.innerText = "30s";
+
+    startBtn.disabled = true;
+    startBtn.innerText = "PLAYING...";
+
+    nextRound();
+
+    timerInterval = setInterval(()=>{
+        timeLeft--;
+
+        timerLabel.innerText = timeLeft + "s";
+
+        if(timeLeft <= 5){
+            timerLabel.style.color = "#EF5350";
+        }else{
+            timerLabel.style.color = "white";
+        }
+
+        if(timeLeft <= 0){
+            endGame();
+        }
+
+    },1000);
+}
+
+function nextRound(){
+
+    const words = Object.keys(COLORS);
+
+    const randomWord = words[Math.floor(Math.random()*words.length)];
+
+    const randomColor =
+        words[Math.floor(Math.random()*words.length)];
+
+    currentCorrect = randomColor;
+
+    wordDisplay.innerText = randomWord;
+    wordDisplay.style.color = COLORS[randomColor];
+}
+
+function checkAnswer(choice){
+
+    if(!gameActive) return;
+
+    if(choice === currentCorrect){
+        score++;
+    }else{
+        score = Math.max(0,score-1);
+    }
+
+    scoreLabel.innerText = "Score: " + score;
+
+    nextRound();
+}
+
+function endGame(){
+
+    clearInterval(timerInterval);
+
+    gameActive = false;
+
+    startBtn.disabled = false;
+    startBtn.innerText = "PLAY AGAIN";
+
+    wordDisplay.innerText = "FINAL SCORE\n" + score;
+    wordDisplay.style.color = "white";
+
+    let accounts = getAccounts();
+
+    accounts[currentPlayer].gamesPlayed++;
+    accounts[currentPlayer].totalScore += score;
+
+    if(score > accounts[currentPlayer].highScore){
+        accounts[currentPlayer].highScore = score;
+    }
+
+    saveAccounts(accounts);
+
+    showModal(`
+        <h2>Game Over</h2>
+        <p style="font-size:25px;margin-top:10px;">
+            Score: ${score}
+        </p>
+
+        <button onclick="closeModal()">
+            Play Again
+        </button>
+    `);
+}
+
+function showProfile(){
+
+    gameScreen.classList.add("hidden");
+    profileScreen.classList.remove("hidden");
+
+    let accounts = getAccounts();
+    let data = accounts[currentPlayer];
+
+    statsBox.innerHTML = `
+        <div class="card">
+            <strong>Username</strong><br>${currentPlayer}
+        </div>
+
+        <div class="card">
+            <strong>High Score</strong><br>${data.highScore}
+        </div>
+
+        <div class="card">
+            <strong>Total Score</strong><br>${data.totalScore}
+        </div>
+
+        <div class="card">
+            <strong>Games Played</strong><br>${data.gamesPlayed}
+        </div>
+    `;
+}
+
+function backToGame(){
+    profileScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+}
+
+function showHelp(){
+
+    showModal(`
+        <h2>HOW TO PLAY</h2>
+
+        <p>
+        Tap the button that matches the
+        COLOR of the text,
+        not the word itself.
+        </p>
+
+        <br>
+
+        <p>
+        Example:<br><br>
+        If RED is colored BLUE,
+        tap BLUE.
+        </p>
+
+        <button onclick="closeModal()">
+            Got it!
+        </button>
+    `);
+}
+
+function showModal(content){
+    modal.classList.remove("hidden");
+    modalContent.innerHTML = content;
+}
+
+function closeModal(){
+    modal.classList.add("hidden");
+}
+</script>
+
+</body>
+</html>
